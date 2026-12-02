@@ -17,3 +17,4 @@ xcuserdata/
 *.xcodeproj/
 # Info.plist générés par XcodeGen (t07)
 ios/Config/
+.kotlin/

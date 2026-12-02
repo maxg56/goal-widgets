@@ -8,7 +8,6 @@ import app.goalwidgets.notifications.MilestoneNotifications
 import app.goalwidgets.notifications.WeeklySummary
 import app.goalwidgets.shortcuts.AppShortcuts
 import app.goalwidgets.ui.ChartSettings
-import app.goalwidgets.update.AppUpdater
 import app.goalwidgets.widget.GoalWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,9 +20,6 @@ class GoalWidgetsApplication : Application() {
 
     /** Travail de fond lié au processus (reprogrammation des notifications). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
-    /** Mises à jour depuis les GitHub Releases, déclenchées par MainActivity quand l'app est ouverte. */
-    val updater: AppUpdater by lazy { AppUpdater(this, scope) }
 
     /** Réglage général de l'unité des graphiques (jour / semaine / mois / auto). */
     val chartSettings: ChartSettings by lazy { ChartSettings(this) }
@@ -41,7 +37,6 @@ class GoalWidgetsApplication : Application() {
         WeeklySummary.createChannel(this)
         DailyRescheduleWorker.enqueue(this)
         rescheduleNotifications()
-        scope.launch(Dispatchers.IO) { AppUpdater.purgeStaleDownloads(this@GoalWidgetsApplication) }
         scope.launch {
             rollYearly()
             AppShortcuts.update(this@GoalWidgetsApplication)

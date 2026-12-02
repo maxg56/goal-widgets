@@ -17,13 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -40,14 +36,10 @@ import app.goalwidgets.ui.GoalWidgetsTheme
 import app.goalwidgets.ui.ImportOutcome
 import app.goalwidgets.ui.rememberLocalToday
 import app.goalwidgets.notifications.NotificationSettings
-import app.goalwidgets.update.UpdateIndicator
-import app.goalwidgets.update.UpdateState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import kotlin.time.Duration.Companion.minutes
 
 class MainActivity : ComponentActivity() {
     /**
@@ -61,7 +53,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestOpen(intent)
-        checkForUpdatesWhileVisible()
         setContent {
             GoalWidgetsTheme {
                 val vm: GoalListViewModel = viewModel(factory = factory)
@@ -84,14 +75,6 @@ class MainActivity : ComponentActivity() {
                 // Comptes à rebours « chaque année » passés : avancés dès que la date du jour change.
                 LaunchedEffect(today) { vm.rollYearly(today) }
                 var sendTime by remember { mutableStateOf(NotificationSettings.sendTime(this)) }
-                // Confirmation d'installation demandée par le système : lancée seulement app visible.
-                val updater = (application as GoalWidgetsApplication).updater
-                val updateState by updater.state.collectAsStateWithLifecycle()
-                LaunchedEffect(updateState) {
-                    val confirm = updateState as? UpdateState.ConfirmationRequired ?: return@LaunchedEffect
-                    runCatching { startActivity(confirm.intent) }
-                    updater.onConfirmationShown(confirm)
-                }
                 Box(Modifier.fillMaxSize()) {
                     GoalWidgetsApp(
                         goals = goals,
@@ -121,23 +104,6 @@ class MainActivity : ComponentActivity() {
                             },
                         ),
                     )
-                    UpdateIndicator(Modifier.align(Alignment.TopCenter))
-                }
-            }
-        }
-    }
-
-    /**
-     * Mises à jour : une recherche à chaque retour au premier plan, puis toutes les 15 min tant que
-     * l'app reste visible. Rien en arrière-plan (pas de service ni de WorkManager).
-     */
-    private fun checkForUpdatesWhileVisible() {
-        val updater = (application as GoalWidgetsApplication).updater
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    updater.requestCheck()
-                    delay(UPDATE_CHECK_INTERVAL)
                 }
             }
         }
@@ -201,7 +167,6 @@ class MainActivity : ComponentActivity() {
 
         /** Certains fournisseurs (Drive, messageries) ne déclarent pas le type JSON. */
         private val IMPORT_MIME_TYPES = arrayOf("application/json", "text/*", "application/octet-stream")
-        private val UPDATE_CHECK_INTERVAL = 15.minutes
 
         /** Id (Long) de l'objectif dont le détail s'ouvre (appui sur un widget, une notification…). */
         const val EXTRA_GOAL_ID = "app.goalwidgets.extra.GOAL_ID"

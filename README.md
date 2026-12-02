@@ -50,8 +50,7 @@ widgets (`widget-screenshots.zip`) quand la branche les produit.
 - L'APK preview s'installe **à côté** de l'app (`app.goalwidgets.preview`, « Goal Widgets (test) »,
   icône orange) : aucun risque pour les données de l'app principale.
 - Pour y retrouver ses objectifs : *Exporter* dans l'app, puis *Importer* dans la preview.
-- Il est minifié comme la release (R8) et ne se met pas à jour tout seul. Une pré-release n'est jamais
-  « latest » : la mise à jour automatique de l'app l'ignore.
+- Il est minifié comme la release (R8) et ne se met pas à jour tout seul.
 
 ## iOS
 

@@ -57,7 +57,6 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
-import app.goalwidgets.update.UpdateSettingsRow
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -129,8 +128,6 @@ fun NotificationSettingsScreen(
                 }
             }
             HorizontalDivider()
-            // Mises à jour automatiques : version installée et recherche manuelle.
-            UpdateSettingsRow()
             // Outils de test (t14) : le code n'existe que dans les builds de debug (src/debug).
             if (BuildConfig.DEBUG) NotificationDebugSection()
         }

@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "app.goalwidgets"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.goalwidgets"
         minSdk = 26 // Android 8.0
-        targetSdk = 35
+        targetSdk = 36
         // Surchargés par la CI (-PversionCode=1000+run, -PversionName="1.<run> (<sha>)") ;
         // en local : valeurs historiques (versionCode 1 = build de debug installé à la main).
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
@@ -69,9 +69,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG : section « Debug » des notifications (t14).
@@ -81,6 +78,12 @@ android {
         unitTests.all { it.useJUnitPlatform() }
         // Captures des widgets (WidgetScreenshots, Robolectric) : ressources Android des bibliothèques.
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -98,6 +101,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

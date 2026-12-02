@@ -30,7 +30,7 @@ les cas existants. Toute modification du comportement commence par l'ajout d'un 
 
 ## Android
 
-Prérequis : JDK 17 et SDK Android (plateforme 35), `ANDROID_HOME` défini (ou `android/local.properties` avec `sdk.dir=...`).
+Prérequis : JDK 17 et SDK Android (plateforme 36), `ANDROID_HOME` défini (ou `android/local.properties` avec `sdk.dir=...`).
 
 ```bash
 cd android

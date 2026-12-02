@@ -103,7 +103,7 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
         run: >-
-          ./gradlew test bundleRelease
+          ./gradlew test lintRelease bundleRelease
           -PversionCode=${{ steps.version.outputs.code }}
           "-PversionName=${{ steps.version.outputs.name }}"
 

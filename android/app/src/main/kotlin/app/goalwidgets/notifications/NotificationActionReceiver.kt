@@ -1,5 +1,6 @@
 package app.goalwidgets.notifications
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -47,6 +48,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
     }
 
     /** Remplace la notification par « Nouvelle série ! » (fermée d'un glissement ou d'un appui). */
+    // Permission vérifiée par MilestoneNotifications.canPost, SecurityException absorbée par runCatching.
+    @SuppressLint("MissingPermission")
     private fun confirmReset(context: Context, title: String, milestone: Milestone) {
         val builder = NotificationCompat.Builder(context, MilestoneNotifications.CHANNEL_ID)
             .setContentTitle(title)

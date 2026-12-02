@@ -1,5 +1,10 @@
 package app.goalwidgets.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
@@ -364,7 +369,9 @@ private fun ShareMenu(onImage: () -> Unit, onFile: () -> Unit) {
 @Composable
 private fun RoundIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)).clickable(onClickLabel = description, onClick = onClick),
+        // Cercle de 38 dp, zone tactile de 48 dp (accessibilité).
+        Modifier.minimumInteractiveComponentSize().size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f))
+            .clickable(onClickLabel = description, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(18.dp)) }
 }
@@ -490,7 +497,15 @@ private fun DetailPage(
                             },
                             label = "chart",
                         ) { kind ->
-                            val m = Modifier.fillMaxSize()
+                            // Graphiques dessinés (points, arcs, barres) : lus par TalkBack comme
+                            // « Graphique Barres · 64 % du chemin » (l'anneau affiche déjà ses textes).
+                            val chartDescription = listOfNotNull(
+                                resources.getString(R.string.detail_hidden_chart, GoalLabels.chartName(resources, kind)),
+                                state.percent?.let { resources.getString(R.string.detail_percent_of_path, GoalLabels.percent(resources, it)) },
+                            ).joinToString(" · ")
+                            val m = Modifier.fillMaxSize().then(
+                                if (kind == ChartKind.RING) Modifier else Modifier.clearAndSetSemantics { contentDescription = chartDescription },
+                            )
                             when (kind) {
                                 ChartKind.DOTS -> DotsChartView(remember(goal, today, unit) { DotGrid.compute(goal, today, DotPeriod.WHOLE, unit) }, accent, isSettled, m)
                                 ChartKind.RING -> RingChartView(remember(goal, today) { RingChart.compute(goal, today) }, accent, isSettled, m)

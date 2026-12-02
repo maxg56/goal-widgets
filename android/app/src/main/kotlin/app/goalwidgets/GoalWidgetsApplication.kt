@@ -1,6 +1,7 @@
 package app.goalwidgets
 
 import android.app.Application
+import android.os.StrictMode
 import app.goalwidgets.core.ChartUnit
 import app.goalwidgets.data.GoalDatabase
 import app.goalwidgets.notifications.DailyRescheduleWorker
@@ -36,6 +37,12 @@ class GoalWidgetsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Builds de debug : accès disque/réseau sur le thread principal et fuites signalés dans logcat
+        // (aucun effet en release). Cible : aucun ANR dans Android Vitals.
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+            StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
+        }
         // Démarrage de l'app : canal, tâche quotidienne et reprogrammation de l'horizon.
         MilestoneNotifications.createChannel(this)
         WeeklySummary.createChannel(this)

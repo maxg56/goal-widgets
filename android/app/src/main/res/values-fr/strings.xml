@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Français. Langue par défaut (values/) : anglais. Toute nouvelle chaîne s'ajoute dans les deux.
      Clés identiques à ios/GoalWidgets/fr.lproj/Localizable.strings(dict). -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Goal Widgets</string>
     <string name="goal_list_title">Mes objectifs</string>
     <string name="goal_list_empty">Aucun objectif pour l\'instant</string>
@@ -248,31 +248,32 @@
     <string name="timeline_today">Aujourd\'hui · %1$s</string>
     <string name="goal_date_countdown">le %1$s</string>
     <string name="goal_date_since">depuis le %1$s</string>
-    <!-- Grand nombre du jour J et légendes sous le grand nombre (le nombre est affiché à part). -->
+    <!-- Grand nombre du jour J et légendes sous le grand nombre (le nombre est affiché à part).
+         ImpliedQuantity ignoré : en français, 0 et 1 prennent le singulier (« 0 jour restant »). -->
     <string name="big_number_today">J</string>
     <string name="caption_today">C\'est aujourd\'hui</string>
-    <plurals name="caption_days_left">
+    <plurals name="caption_days_left" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour restant</item>
         <item quantity="many">jours restants</item>
         <item quantity="other">jours restants</item>
     </plurals>
-    <plurals name="caption_days_after_target">
+    <plurals name="caption_days_after_target" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour depuis l\'échéance</item>
         <item quantity="many">jours depuis l\'échéance</item>
         <item quantity="other">jours depuis l\'échéance</item>
     </plurals>
-    <plurals name="caption_days_since">
+    <plurals name="caption_days_since" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour depuis</item>
         <item quantity="many">jours depuis</item>
         <item quantity="other">jours depuis</item>
     </plurals>
     <string name="caption_short_today">aujourd\'hui</string>
-    <plurals name="caption_short_days">
+    <plurals name="caption_short_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour</item>
         <item quantity="many">jours</item>
         <item quantity="other">jours</item>
     </plurals>
-    <plurals name="caption_short_after">
+    <plurals name="caption_short_after" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour après</item>
         <item quantity="many">jours après</item>
         <item quantity="other">jours après</item>

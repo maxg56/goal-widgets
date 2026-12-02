@@ -200,10 +200,11 @@ private fun WeeklySummarySection() {
                 Text(stringResource(R.string.weekly_settings_time))
                 Text(settings.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)), color = MaterialTheme.colorScheme.primary)
             }
+            val nothingToSummarize = stringResource(R.string.weekly_settings_nothing)
             OutlinedButton(onClick = {
                 scope.launch {
                     if (!WeeklySummary.show(context)) {
-                        Toast.makeText(context, context.getString(R.string.weekly_settings_nothing), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, nothingToSummarize, Toast.LENGTH_SHORT).show()
                     }
                 }
             }) { Text(stringResource(R.string.weekly_settings_try)) }

@@ -1,0 +1,21 @@
+How many days until the exam, the trip, the wedding? How long since you quit smoking? Goal Widgets puts the dates that matter right on your home screen, and updates them on its own every day at midnight.
+
+COUNTDOWNS AND "DAYS SINCE" COUNTERS
+• Countdown: days left and the share of the way already travelled between the start date and the target date.
+• "Since" counter: time elapsed in days and in a readable form ("1 year 3 months 2 days").
+• Streaks: reset a counter after a relapse, and keep your record and history.
+• "Every year": birthdays and holidays roll over to next year automatically.
+
+WIDGETS FOR EVERY TASTE
+• "Goal" widget: ring, arcs, bars or dots, in several sizes.
+• "Grid" widget: one dot per day, week or month.
+• "List" widget: all your goals at a glance.
+• Three styles: Vivid, Soft (follows light/dark mode and Material You) and Night (OLED black).
+
+REMINDERS AT THE RIGHT TIME
+• Milestone notifications: 30 days, 7 days, the day before, the big day, every month and every anniversary.
+• Pick the time of day, per-goal settings, weekly summary.
+
+YOUR DATA STAYS WITH YOU
+• No account, no ads, no tracking: everything is stored on your phone.
+• Export / import to a file, share a goal or a picture of your progress.

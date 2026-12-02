@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.play.publisher)
 }
 
 android {
@@ -13,8 +14,8 @@ android {
         applicationId = "app.goalwidgets"
         minSdk = 26 // Android 8.0
         targetSdk = 36
-        // Surchargés par la CI (-PversionCode=1000+run, -PversionName="1.<run> (<sha>)") ;
-        // en local : valeurs historiques (versionCode 1 = build de debug installé à la main).
+        // Surchargés par la CI : android-play.yml (-PversionCode=<numéro du build Play>,
+        // -PversionName=<tag vX.Y.Z sans le v>) et android-preview.yml. En local : 1 / 0.1.0.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "0.1.0"
         // Seul le français est traduit : les traductions des bibliothèques (Material, Compose…) dans
@@ -22,9 +23,10 @@ android {
         resourceConfigurations += listOf("fr")
     }
 
-    // Signature de la release publiée par la CI (.github/workflows/android-release.yml) : la clé
-    // de debug de l'appareil, pour que la mise à jour s'installe par-dessus le build de debug
-    // sans perte de données. Sans ces variables (build local), la release reste non signée.
+    // Signature de la release : la CLÉ D'ENVOI du Play Store (upload key, cf. docs/play-store.md),
+    // fournie par la CI (.github/workflows/android-play.yml) via ces variables d'environnement.
+    // Google re-signe ensuite l'app avec la clé de l'app (Play App Signing). Sans ces variables
+    // (build local), la release reste non signée. Aucun fichier de clé dans le dépôt.
     val releaseKeystore = providers.environmentVariable("SIGNING_KEYSTORE_PATH").orNull
     signingConfigs {
         if (releaseKeystore != null) {
@@ -55,6 +57,13 @@ android {
             signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
+    bundle {
+        // Langue choisie dans l'app (Android 13+, locales_config) : toutes les langues dans le
+        // module de base, sinon une langue différente de celle du système pourrait manquer.
+        language { enableSplit = false }
+    }
+    // Les builds « preview » (autre applicationId) ne vont jamais sur le Play Store.
+    playConfigs { register("preview") { enabled.set(false) } }
     sourceSets {
         // Même code « sans debug » que la release (NotificationDebugSection vide).
         getByName("preview") { java.srcDir("src/release/kotlin") }
@@ -85,6 +94,25 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+// Envoi sur le Play Store (Gradle Play Publisher) : `./gradlew publishReleaseBundle` envoie l'AAB,
+// les notes de version et la fiche (textes et images de src/main/play/) — cf. docs/play-store.md.
+// Lancé par .github/workflows/android-play.yml ; la clé du compte de service n'est jamais commitée.
+play {
+    providers.environmentVariable("PLAY_SERVICE_ACCOUNT_JSON_PATH").orNull?.let {
+        serviceAccountCredentials.set(file(it))
+    }
+    defaultToAppBundles.set(true)
+    // -PplayTrack=internal|alpha|beta|production (internal par défaut).
+    track.set(providers.gradleProperty("playTrack").orElse("internal"))
+    // -PplayStatus=draft|completed : « draft » tant que l'app n'a jamais été publiée (exigé par Google).
+    releaseStatus.set(
+        when (providers.gradleProperty("playStatus").orNull) {
+            "completed" -> com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED
+            else -> com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT
+        },
+    )
 }
 
 ksp {

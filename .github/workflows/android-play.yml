@@ -1,0 +1,140 @@
+# Publication sur le Play Store : tests, AAB signé avec la clé d'envoi, envoi sur une piste.
+# Guide complet (clés, secrets, premier envoi à la main, test fermé) : docs/play-store.md.
+#
+# Déclenchement :
+#   - tag `vX.Y.Z` poussé → piste « internal » (test interne), versionName X.Y.Z ;
+#   - à la main (Actions → Android Play → Run workflow) : piste, statut, envoi de la fiche au choix.
+#
+# Secrets attendus (Settings → Secrets and variables → Actions) :
+#   PLAY_UPLOAD_KEYSTORE_BASE64   clé d'envoi (.jks) encodée en base64
+#   PLAY_UPLOAD_STORE_PASSWORD, PLAY_UPLOAD_KEY_ALIAS, PLAY_UPLOAD_KEY_PASSWORD
+#   PLAY_SERVICE_ACCOUNT_JSON     clé JSON du compte de service (accès « Publier » à l'app uniquement)
+name: Android Play
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Piste du Play Store"
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      status:
+        description: "draft tant que l'app n'a jamais été publiée ; completed ensuite"
+        type: choice
+        options: [draft, completed]
+        default: draft
+      version_name:
+        description: "versionName affichée (ex. 1.2.0) ; vide = 1.0.<numéro du build>"
+        type: string
+        default: ""
+      upload:
+        description: "Envoyer sur le Play Store (sinon : AAB en artefact seulement, pour le 1er envoi à la main)"
+        type: boolean
+        default: true
+      listing:
+        description: "Envoyer aussi la fiche (textes, icône, captures de app/src/main/play/)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-play
+  cancel-in-progress: false
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # versionCode strictement croissant : numéro d'exécution de CE workflow (+ 100 de marge).
+      - name: Version
+        id: version
+        env:
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          code=$((100 + GITHUB_RUN_NUMBER))
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            name="${GITHUB_REF_NAME#v}"
+          elif [ -n "$INPUT_VERSION_NAME" ]; then
+            name="$INPUT_VERSION_NAME"
+          else
+            name="1.0.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "### versionCode $code · versionName $name" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clés
+        env:
+          PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret PLAY_UPLOAD_KEYSTORE_BASE64 absent (docs/play-store.md)."
+            exit 1
+          fi
+          echo "$PLAY_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          if [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play.json"
+            echo "PLAY_SERVICE_ACCOUNT_JSON_PATH=$RUNNER_TEMP/play.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Tests et AAB
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: >-
+          ./gradlew test bundleRelease
+          -PversionCode=${{ steps.version.outputs.code }}
+          "-PversionName=${{ steps.version.outputs.name }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goal-widgets-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}.aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      # Le mapping R8 est inclus dans l'AAB : la Play Console désobfusque les plantages toute seule.
+      - name: Envoi sur le Play Store
+        if: github.ref_type == 'tag' || inputs.upload
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+          TRACK: ${{ inputs.track || 'internal' }}
+          STATUS: ${{ inputs.status || 'draft' }}
+          LISTING: ${{ inputs.listing && 'true' || 'false' }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON_PATH" ]; then
+            echo "::error::Secret PLAY_SERVICE_ACCOUNT_JSON absent (docs/play-store.md)."
+            exit 1
+          fi
+          tasks="publishReleaseBundle"
+          [ "$LISTING" = "true" ] && tasks="$tasks publishReleaseListing"
+          ./gradlew $tasks \
+            -PversionCode=${{ steps.version.outputs.code }} \
+            "-PversionName=${{ steps.version.outputs.name }}" \
+            -PplayTrack="$TRACK" -PplayStatus="$STATUS"
+
+      - name: Suppression des clés
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/play.json"

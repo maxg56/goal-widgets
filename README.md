@@ -41,6 +41,11 @@ cd android
 
 Ou ouvrir le dossier `android/` dans Android Studio et lancer la configuration `app`.
 
+### Publication sur le Play Store
+
+AAB signé et envoi automatique par `.github/workflows/android-play.yml` (tag `vX.Y.Z`). Clés, secrets,
+fiche du store, test fermé et mise en production : [docs/play-store.md](docs/play-store.md).
+
 ### Builds « preview » des branches
 
 Chaque push sur une branche autre que `main` (workflow `android-preview.yml`) lance les tests et publie

@@ -138,6 +138,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
+    // Mises à jour et avis dans l'app, via l'application Google Play (aucune permission réseau).
+    implementation(libs.play.app.update.ktx)
+    implementation(libs.play.review.ktx)
+    implementation(libs.androidx.fragment)
 
     // Tests JVM de la migration Room (SQLite réel via JDBC, sans appareil ni Robolectric).
     testImplementation(platform("org.junit:junit-bom:5.11.3"))

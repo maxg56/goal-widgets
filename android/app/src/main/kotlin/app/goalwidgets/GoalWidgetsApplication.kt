@@ -8,6 +8,7 @@ import app.goalwidgets.notifications.MilestoneNotifications
 import app.goalwidgets.notifications.WeeklySummary
 import app.goalwidgets.shortcuts.AppShortcuts
 import app.goalwidgets.ui.ChartSettings
+import app.goalwidgets.update.PlayUpdates
 import app.goalwidgets.widget.GoalWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,9 @@ class GoalWidgetsApplication : Application() {
 
     /** Travail de fond lié au processus (reprogrammation des notifications). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Mises à jour proposées par le Play Store, vérifiées par MainActivity quand l'app est ouverte. */
+    val updates: PlayUpdates by lazy { PlayUpdates(this) }
 
     /** Réglage général de l'unité des graphiques (jour / semaine / mois / auto). */
     val chartSettings: ChartSettings by lazy { ChartSettings(this) }

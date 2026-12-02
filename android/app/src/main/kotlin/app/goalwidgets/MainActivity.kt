@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.IntentSenderRequest
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
@@ -17,7 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,6 +41,8 @@ import app.goalwidgets.ui.GoalWidgetsTheme
 import app.goalwidgets.ui.ImportOutcome
 import app.goalwidgets.ui.rememberLocalToday
 import app.goalwidgets.notifications.NotificationSettings
+import app.goalwidgets.review.ReviewPrompt
+import app.goalwidgets.update.UpdateIndicator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,10 +56,16 @@ class MainActivity : ComponentActivity() {
     private var openRequest by mutableStateOf<OpenGoalRequest?>(null)
     private var openRequestCount = 0
 
+    /** Écrans du Play Store (mise à jour flexible ou immédiate) ; refus → la pastille s'efface. */
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        (application as GoalWidgetsApplication).updates.onFlowResult(it.resultCode == RESULT_OK)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestOpen(intent)
+        checkForUpdatesWhenVisible()
         setContent {
             GoalWidgetsTheme {
                 val vm: GoalListViewModel = viewModel(factory = factory)
@@ -85,7 +98,11 @@ class MainActivity : ComponentActivity() {
                         openRequest = openRequest,
                         onOpenRequestHandled = { openRequest = null },
                         actions = AppActions(
-                            add = vm::add,
+                            add = { goal, style, options ->
+                                vm.add(goal, style, options)
+                                // Action positive : moment possible pour la demande d'avis (rarement affichée).
+                                ReviewPrompt.maybeAsk(this@MainActivity, (goals?.size ?: 0) + 1)
+                            },
                             update = vm::update,
                             duplicate = vm::duplicate,
                             setArchived = vm::setArchived,
@@ -104,8 +121,17 @@ class MainActivity : ComponentActivity() {
                             },
                         ),
                     )
+                    UpdateIndicator(updateLauncher, Modifier.align(Alignment.TopCenter))
                 }
             }
+        }
+    }
+
+    /** Le Play Store est interrogé à chaque retour au premier plan ; rien en arrière-plan. */
+    private fun checkForUpdatesWhenVisible() {
+        val updates = (application as GoalWidgetsApplication).updates
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { updates.check(updateLauncher) }
         }
     }
 

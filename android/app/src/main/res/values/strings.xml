@@ -454,4 +454,14 @@
     <string name="streak_history_row">Du %1$s au %2$s</string>
     <string name="widget_reset_confirm">Confirmer ?</string>
     <string name="widget_record">Record %1$d j</string>
+
+    <!-- Mises à jour proposées par le Play Store (app ouverte uniquement). -->
+    <string name="update_version_check">Version %1$s · Rechercher une mise à jour</string>
+    <string name="update_checking">Recherche…</string>
+    <string name="update_up_to_date">Application à jour</string>
+    <string name="update_check_failed">Recherche impossible (Play Store indisponible ?)</string>
+    <string name="update_available_install">Mise à jour disponible — installer</string>
+    <string name="update_in_progress">Téléchargement de la mise à jour…</string>
+    <string name="update_ready_restart">Mise à jour prête — redémarrer</string>
+    <string name="update_failed">Mise à jour impossible</string>
 </resources>

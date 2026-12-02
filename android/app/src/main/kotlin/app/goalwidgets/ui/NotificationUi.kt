@@ -58,6 +58,7 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 import java.time.LocalTime
+import app.goalwidgets.update.UpdateSettingsRow
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -128,6 +129,8 @@ fun NotificationSettingsScreen(
                 }
             }
             HorizontalDivider()
+            // Version installée et recherche manuelle d'une mise à jour sur le Play Store.
+            UpdateSettingsRow()
             // Outils de test (t14) : le code n'existe que dans les builds de debug (src/debug).
             if (BuildConfig.DEBUG) NotificationDebugSection()
         }

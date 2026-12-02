@@ -455,6 +455,25 @@
     <string name="widget_reset_confirm">Confirmer ?</string>
     <string name="widget_record">Record %1$d j</string>
 
+    <!-- Premier lancement guidé. -->
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_create">Créer mon premier objectif</string>
+    <string name="onboarding_1_title">Vos dates importantes</string>
+    <string name="onboarding_1_text">Un examen, un voyage, un anniversaire… ou depuis combien de temps vous avez arrêté de fumer. Les jours se comptent tout seuls.</string>
+    <string name="onboarding_2_title">Sur l\'écran d\'accueil</string>
+    <string name="onboarding_2_text">Posez un widget par objectif, ou la liste de tous. Depuis un objectif, touchez + pour l\'ajouter à l\'écran d\'accueil.</string>
+    <string name="onboarding_3_title">Des rappels au bon moment</string>
+    <string name="onboarding_3_text">J-30, J-7, la veille, le jour J, chaque mois… Vos objectifs restent sur votre téléphone : ni compte, ni publicité.</string>
+
+    <!-- « Ajouter à l'écran d'accueil » (widget déjà lié à l'objectif). -->
+    <string name="pin_widget">Ajouter à l\'écran d\'accueil</string>
+    <string name="pin_widget_goal">Widget « Objectif »</string>
+    <string name="pin_widget_grid">Widget « Grille »</string>
+    <string name="pin_widget_manual">Votre écran d\'accueil ne permet pas d\'ajouter un widget depuis l\'app. Faites un appui long sur un espace vide de l\'écran d\'accueil, choisissez « Widgets », puis « Goal Widgets ».</string>
+    <string name="pin_widget_offer">Objectif créé. Le voir sur l\'écran d\'accueil ?</string>
+    <string name="pin_widget_offer_action">Ajouter</string>
+
     <!-- Mises à jour proposées par le Play Store (app ouverte uniquement). -->
     <string name="update_version_check">Version %1$s · Rechercher une mise à jour</string>
     <string name="update_checking">Recherche…</string>

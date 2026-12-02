@@ -101,6 +101,11 @@
                 android:resource="@xml/goal_list_widget_info" />
         </receiver>
 
+        <!-- Widget posé depuis l'app (« Ajouter à l'écran d'accueil ») : association à l'objectif. -->
+        <receiver
+            android:name=".widget.PinWidgetReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".widget.GoalWidgetConfigureActivity"
             android:excludeFromRecents="true"

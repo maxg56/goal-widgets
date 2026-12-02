@@ -1,5 +1,9 @@
 package app.goalwidgets.ui
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import app.goalwidgets.widget.PinWidget
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -224,6 +228,8 @@ fun GoalDetailScreen(
                         Pill(stringResource(R.string.detail_done), Icons.Filled.Check, solid = true) { editing = false }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            PinMenu(current.id)
+                            Spacer(Modifier.width(8.dp))
                             ShareMenu(onImage = { onShareImage(current) }, onFile = { onShare(current) })
                             Spacer(Modifier.width(8.dp))
                             RoundIcon(Icons.Filled.Edit, stringResource(R.string.detail_customize)) { editing = true }
@@ -303,6 +309,38 @@ private fun hiddenItems(
     } + ChartKind.entries.filter { it !in layout.charts }.map { kind ->
         resources.getString(R.string.detail_hidden_chart, GoalLabels.chartName(resources, kind)) to { update(layout.restore(kind)) }
     }
+
+/**
+ * « Ajouter à l'écran d'accueil » : widget « Objectif » ou « Grille » déjà lié à [goalId]. Lanceur
+ * incompatible : explication du chemin manuel.
+ */
+@Composable
+private fun PinMenu(goalId: Long) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    fun pin(kind: PinWidget.Kind) {
+        open = false
+        if (!PinWidget.request(context, goalId, kind)) help = true
+    }
+    Box {
+        RoundIcon(Icons.Filled.Add, stringResource(R.string.pin_widget)) {
+            if (PinWidget.isSupported(context)) open = true else help = true
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.pin_widget_goal)) }, onClick = { pin(PinWidget.Kind.GOAL) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.pin_widget_grid)) }, onClick = { pin(PinWidget.Kind.GRID) })
+        }
+    }
+    if (help) {
+        AlertDialog(
+            onDismissRequest = { help = false },
+            confirmButton = { TextButton(onClick = { help = false }) { Text(stringResource(R.string.action_ok)) } },
+            title = { Text(stringResource(R.string.pin_widget)) },
+            text = { Text(stringResource(R.string.pin_widget_manual)) },
+        )
+    }
+}
 
 /** Bouton « Partager » : en image (carte PNG) ou en fichier (à importer dans Goal Widgets). */
 @Composable

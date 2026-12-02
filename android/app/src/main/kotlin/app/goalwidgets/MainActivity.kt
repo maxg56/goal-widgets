@@ -11,7 +11,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,9 @@ import app.goalwidgets.ui.GoalWidgetsApp
 import app.goalwidgets.ui.OpenGoalRequest
 import app.goalwidgets.ui.GoalListViewModel
 import app.goalwidgets.ui.GoalWidgetsTheme
+import app.goalwidgets.ui.OnboardingScreen
+import app.goalwidgets.ui.OnboardingState
+import app.goalwidgets.widget.PinWidget
 import app.goalwidgets.ui.ImportOutcome
 import app.goalwidgets.ui.rememberLocalToday
 import app.goalwidgets.notifications.NotificationSettings
@@ -88,6 +93,28 @@ class MainActivity : ComponentActivity() {
                 // Comptes à rebours « chaque année » passés : avancés dès que la date du jour change.
                 LaunchedEffect(today) { vm.rollYearly(today) }
                 var sendTime by remember { mutableStateOf(NotificationSettings.sendTime(this)) }
+                // Premier lancement : présentation, sauf si des objectifs existent déjà (mise à jour, import).
+                var onboarding by remember { mutableStateOf(!OnboardingState.isDone(this@MainActivity)) }
+                LaunchedEffect(goals) {
+                    if (onboarding && !goals.isNullOrEmpty()) {
+                        OnboardingState.markDone(this@MainActivity)
+                        onboarding = false
+                    }
+                }
+                if (onboarding && goals?.isEmpty() == true && openRequest == null) {
+                    OnboardingScreen(
+                        onCreate = {
+                            OnboardingState.markDone(this@MainActivity)
+                            onboarding = false
+                            openRequest = OpenGoalRequest(null, ++openRequestCount)
+                        },
+                        onSkip = {
+                            OnboardingState.markDone(this@MainActivity)
+                            onboarding = false
+                        },
+                    )
+                    return@GoalWidgetsTheme
+                }
                 Box(Modifier.fillMaxSize()) {
                     GoalWidgetsApp(
                         goals = goals,
@@ -99,9 +126,25 @@ class MainActivity : ComponentActivity() {
                         onOpenRequestHandled = { openRequest = null },
                         actions = AppActions(
                             add = { goal, style, options ->
-                                vm.add(goal, style, options)
-                                // Action positive : moment possible pour la demande d'avis (rarement affichée).
-                                ReviewPrompt.maybeAsk(this@MainActivity, (goals?.size ?: 0) + 1)
+                                val count = (goals?.size ?: 0) + 1
+                                vm.add(goal, style, options) { id ->
+                                    // Pas encore de widget : proposer d'en poser un pour ce nouvel objectif.
+                                    val activity = this@MainActivity
+                                    if (!GoalWidgets.hasAny(activity) && PinWidget.isSupported(activity)) {
+                                        scope.launch {
+                                            val result = snackbar.showSnackbar(
+                                                message = getString(R.string.pin_widget_offer),
+                                                actionLabel = getString(R.string.pin_widget_offer_action),
+                                                duration = SnackbarDuration.Long,
+                                            )
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                PinWidget.request(activity, id, PinWidget.Kind.GOAL)
+                                            }
+                                        }
+                                    }
+                                    // Action positive : moment possible pour la demande d'avis (rarement affichée).
+                                    ReviewPrompt.maybeAsk(activity, count)
+                                }
                             },
                             update = vm::update,
                             duplicate = vm::duplicate,

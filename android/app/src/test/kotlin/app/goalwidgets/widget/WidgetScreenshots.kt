@@ -51,18 +51,23 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = Application::class, qualifiers = "w411dp-h891dp-xxhdpi")
-class WidgetScreenshots {
+open class WidgetScreenshots {
+    /** Langue des captures : sous-dossier de sortie et titres d'exemple (anglais = langue par défaut). */
+    protected open val lang = "en"
+    private val titles get() = if (lang == "fr") listOf("Examen final", "Sans fumer", "Noël") else listOf("Final exam", "No smoking", "Christmas")
     private val today = LocalDate.of(2026, 11, 27)
-    private val goals = listOf(
-        Triple(Goal(GoalKind.COUNTDOWN, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 8), "Examen final"), GoalStyle(GoalColor.INDIGO, "🎓"), "exam"),
-        Triple(Goal(GoalKind.SINCE, LocalDate.of(2026, 3, 14), null, "Sans fumer"), GoalStyle(GoalColor.GREEN, "🚭"), "since"),
-        Triple(Goal(GoalKind.COUNTDOWN, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 24), "Noël"), GoalStyle(GoalColor.RED, null), "noel"),
+    private val goals get() = listOf(
+        Triple(Goal(GoalKind.COUNTDOWN, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 8), titles[0]), GoalStyle(GoalColor.INDIGO, "🎓"), "exam"),
+        Triple(Goal(GoalKind.SINCE, LocalDate.of(2026, 3, 14), null, titles[1]), GoalStyle(GoalColor.GREEN, "🚭"), "since"),
+        Triple(Goal(GoalKind.COUNTDOWN, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 24), titles[2]), GoalStyle(GoalColor.RED, null), "noel"),
     )
+
+    private fun outDir() = File(System.getProperty("widgetScreenshotsDir")!!, lang).apply { mkdirs() }
 
     @Test
     fun render() {
         assumeTrue(System.getProperty("widgetScreenshots") == "true")
-        val out = File(System.getProperty("widgetScreenshotsDir")!!).apply { mkdirs() }
+        val out = outDir()
         for (night in listOf(false, true)) {
             for (theme in WidgetTheme.entries) {
                 for ((goal, style, name) in goals) {
@@ -84,7 +89,7 @@ class WidgetScreenshots {
     @Test
     fun renderList() {
         assumeTrue(System.getProperty("widgetScreenshots") == "true")
-        val out = File(System.getProperty("widgetScreenshotsDir")!!).apply { mkdirs() }
+        val out = outDir()
         val rows = goals.mapIndexed { i, (goal, style, _) ->
             GoalEntity.from(goal, createdAtMillis = i.toLong(), style = style, id = i + 1L)
         }
@@ -96,7 +101,7 @@ class WidgetScreenshots {
     @Test
     fun renderGrid() {
         assumeTrue(System.getProperty("widgetScreenshots") == "true")
-        val out = File(System.getProperty("widgetScreenshotsDir")!!).apply { mkdirs() }
+        val out = outDir()
         val (goal, style, _) = goals[0]
         val content = WidgetContent.Showing(1, goal.title, CountdownEngine.compute(goal, today))
         for (night in listOf(false, true)) {
@@ -118,7 +123,7 @@ class WidgetScreenshots {
     @Test
     fun renderShareImage() {
         assumeTrue(System.getProperty("widgetScreenshots") == "true")
-        val out = File(System.getProperty("widgetScreenshotsDir")!!).apply { mkdirs() }
+        val out = outDir()
         goals.forEachIndexed { i, (goal, style, name) ->
             val bmp = GoalImageShare.render(RuntimeEnvironment.getApplication(), GoalEntity.from(goal, i.toLong(), style), today)
             File(out, "share-$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -150,4 +155,10 @@ class WidgetScreenshots {
         frame.draw(canvas)
         file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+}
+
+/** Mêmes captures en français (`fr/`). */
+@Config(sdk = [34], application = Application::class, qualifiers = "fr-w411dp-h891dp-xxhdpi")
+class WidgetScreenshotsFr : WidgetScreenshots() {
+    override val lang = "fr"
 }

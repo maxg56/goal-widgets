@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Français. Langue par défaut (values/) : anglais. Toute nouvelle chaîne s'ajoute dans les deux.
+     Clés identiques à ios/GoalWidgets/fr.lproj/Localizable.strings(dict). -->
+<resources>
+    <string name="app_name">Goal Widgets</string>
+    <string name="goal_list_title">Mes objectifs</string>
+    <string name="goal_list_empty">Aucun objectif pour l\'instant</string>
+    <string name="goal_add">Nouvel objectif</string>
+
+    <string name="goal_form_new">Nouvel objectif</string>
+    <string name="goal_form_edit">Modifier l\'objectif</string>
+    <string name="goal_kind_countdown">Compte à rebours</string>
+    <string name="goal_kind_since">Depuis</string>
+    <string name="goal_form_since_date">Depuis le</string>
+    <string name="goal_form_title">Titre</string>
+    <string name="goal_form_target_date">Date cible</string>
+    <string name="goal_form_start_date">Date de départ</string>
+    <string name="goal_form_choose_date">Choisir une date</string>
+    <string name="goal_form_error_empty_title">Le titre est obligatoire</string>
+    <string name="goal_form_error_target_missing">Choisissez une date cible</string>
+    <string name="goal_form_error_start_in_future">La date ne peut pas être dans le futur</string>
+    <string name="goal_form_error_target_not_after_start">La date cible doit être après la date de départ</string>
+
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+    <string name="action_delete">Supprimer</string>
+
+    <string name="goal_action_continue_as_since">Continuer en compteur depuis</string>
+    <string name="goal_delete_confirm_title">Supprimer cet objectif ?</string>
+
+    <string name="countdown_today">Aujourd\'hui</string>
+    <!-- Objectif « depuis » le jour même de sa date (DisplayState.days = 0, phase elapsed). -->
+    <string name="since_today">Depuis aujourd\'hui</string>
+    <!-- Pourcentage de progression (DisplayState.percent), espace insécable avant %. -->
+    <string name="goal_progress_percent">%1$d %%</string>
+
+    <!-- Le français classe 0 et 1 dans « one » ; « many » couvre les grands nombres (CLDR). -->
+    <plurals name="countdown_in_days">
+        <item quantity="one">dans %d jour</item>
+        <item quantity="many">dans %d jours</item>
+        <item quantity="other">dans %d jours</item>
+    </plurals>
+    <plurals name="countdown_reached_days_ago">
+        <item quantity="one">Atteint il y a %d jour</item>
+        <item quantity="many">Atteint il y a %d jours</item>
+        <item quantity="other">Atteint il y a %d jours</item>
+    </plurals>
+    <plurals name="since_days">
+        <item quantity="one">Depuis %d jour</item>
+        <item quantity="many">Depuis %d jours</item>
+        <item quantity="other">Depuis %d jours</item>
+    </plurals>
+    <!-- Décomposition (DisplayState.breakdown), parties jointes par une espace : « 1 an 2 mois 3 jours ». -->
+    <plurals name="breakdown_years">
+        <item quantity="one">%d an</item>
+        <item quantity="many">%d ans</item>
+        <item quantity="other">%d ans</item>
+    </plurals>
+    <plurals name="breakdown_months">
+        <item quantity="one">%d mois</item>
+        <item quantity="many">%d mois</item>
+        <item quantity="other">%d mois</item>
+    </plurals>
+    <plurals name="breakdown_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+
+    <!-- Widget d'écran d'accueil (t06). -->
+    <string name="widget_description">Un objectif avec graphique : anneau, arcs, barres ou points</string>
+    <string name="widget_not_configured">Touchez pour choisir un objectif</string>
+    <string name="widget_goal_deleted">Objectif supprimé — touchez pour en choisir un</string>
+    <string name="widget_config_empty">Aucun objectif pour l\'instant. Créez-en un dans l\'app.</string>
+    <string name="widget_config_open_app">Ouvrir l\'app</string>
+    <!-- Widget « Grille » (t12) -->
+    <string name="widget_grid_name">Grille</string>
+    <string name="widget_grid_description">Un point par jour : écoulés, aujourd\'hui, restants</string>
+    <string name="widget_grid_description_a11y">Grille de points : écoulés, aujourd\'hui, restants</string>
+    <!-- Partage d'un objectif (t13) -->
+    <string name="action_share">Partager</string>
+    <string name="action_add">Ajouter</string>
+    <string name="share_chooser_title">Partager l\'objectif</string>
+    <string name="share_image_chooser_title">Partager l\'image</string>
+    <string name="share_as_image">Partager en image</string>
+    <string name="share_as_file">Envoyer l\'objectif (à importer)</string>
+    <string name="shared_open_with">Ajouter à Goal Widgets</string>
+    <string name="shared_title">Objectif reçu</string>
+    <string name="shared_already_present">Déjà dans tes objectifs</string>
+    <string name="shared_dates_countdown">Du %1$s au %2$s</string>
+    <string name="shared_dates_since">Depuis le %1$s</string>
+    <plurals name="shared_count">
+        <item quantity="one">%d objectif dans ce fichier</item>
+        <item quantity="many">%d objectifs dans ce fichier</item>
+        <item quantity="other">%d objectifs dans ce fichier</item>
+    </plurals>
+    <string name="widget_config_period">Période affichée</string>
+    <string name="widget_period_whole">Objectif entier</string>
+    <string name="widget_period_month">Mois en cours</string>
+    <string name="widget_period_week">Semaine en cours</string>
+
+    <!-- Couleur et emoji (t10). -->
+    <string name="goal_form_color">Couleur</string>
+    <string name="goal_form_emoji">Emoji</string>
+    <string name="goal_form_emoji_custom">Autre emoji</string>
+    <string name="goal_color_none">Aucune couleur</string>
+    <string name="goal_emoji_none">Aucun emoji</string>
+    <string name="goal_color_red">Rouge</string>
+    <string name="goal_color_orange">Orange</string>
+    <string name="goal_color_yellow">Jaune</string>
+    <string name="goal_color_green">Vert</string>
+    <string name="goal_color_teal">Turquoise</string>
+    <string name="goal_color_blue">Bleu</string>
+    <string name="goal_color_indigo">Indigo</string>
+    <string name="goal_color_purple">Violet</string>
+    <string name="goal_color_pink">Rose</string>
+    <string name="goal_color_gray">Gris</string>
+
+    <!-- Tri et export/import (t10). -->
+    <string name="action_more">Plus d\'options</string>
+    <string name="goal_sort_title">Trier par</string>
+    <string name="goal_sort_closest_date">Date la plus proche</string>
+    <string name="goal_sort_created">Date de création</string>
+    <!-- Unité des graphiques (barres, arcs, points) : réglage général (menu ⋮) et par objectif. -->
+    <string name="chart_unit_menu_title">Graphiques par</string>
+    <string name="chart_unit_auto">Automatique</string>
+    <string name="chart_unit_day">Jour</string>
+    <string name="chart_unit_week">Semaine</string>
+    <string name="chart_unit_month">Mois</string>
+    <string name="chart_unit_inherit">Général (%1$s)</string>
+    <string name="goal_form_chart_unit">Graphiques par</string>
+    <string name="goal_form_chart_unit_hint">Découpage des barres, des arcs et de la grille de points. « Général » suit le réglage du menu ⋮ de l\'accueil. Si l\'unité donne trop de périodes, l\'unité au-dessus est utilisée.</string>
+    <string name="action_export">Exporter les objectifs</string>
+    <string name="action_import">Importer des objectifs</string>
+    <plurals name="export_done">
+        <item quantity="one">%d objectif exporté</item>
+        <item quantity="many">%d objectifs exportés</item>
+        <item quantity="other">%d objectifs exportés</item>
+    </plurals>
+    <string name="export_failed">L\'export a échoué : le fichier n\'a pas pu être écrit.</string>
+    <plurals name="import_added">
+        <item quantity="one">%d objectif importé</item>
+        <item quantity="many">%d objectifs importés</item>
+        <item quantity="other">%d objectifs importés</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">%d déjà présent</item>
+        <item quantity="many">%d déjà présents</item>
+        <item quantity="other">%d déjà présents</item>
+    </plurals>
+    <string name="import_empty">Ce fichier ne contient aucun objectif.</string>
+    <string name="import_error_not_export">Ce fichier n\'est pas un export Goal Widgets. Aucun objectif n\'a été modifié.</string>
+    <string name="import_error_unsupported_version">Ce fichier vient d\'une version plus récente de l\'app (format %1$d). Mettez l\'app à jour pour l\'importer.</string>
+    <string name="import_error_invalid_goal">Fichier refusé : l\'objectif n° %1$d est invalide (champ « %2$s »). Aucun objectif n\'a été importé.</string>
+    <string name="import_error_duplicate_id">Fichier refusé : un même objectif y figure deux fois. Aucun objectif n\'a été importé.</string>
+    <string name="import_error_unreadable">Impossible de lire ce fichier. Aucun objectif n\'a été importé.</string>
+
+    <!-- Notifications de jalons (t08). Mêmes clés qu'iOS (t09) ; le titre d'une notification est
+         celui de l'objectif. %1$s = durée construite avec breakdown_years / breakdown_months. -->
+    <string name="goal_form_notifications">Notifications de jalons</string>
+    <string name="goal_form_notifications_footer">Jalons et rappels de cet objectif, personnalisables une fois activés.</string>
+    <string name="notifications_settings_title">Notifications</string>
+    <string name="notifications_send_time">Heure d\'envoi</string>
+    <string name="notifications_send_time_footer">Heure à laquelle arrivent les notifications, pour tous les objectifs.</string>
+    <string name="notifications_denied_hint">Les notifications de Goal Widgets sont désactivées dans les paramètres du téléphone.</string>
+    <string name="notifications_open_settings">Ouvrir les paramètres</string>
+    <string name="notifications_battery_title">Notifications en retard ou absentes ?</string>
+    <string name="notifications_battery_hint">Certains téléphones (Xiaomi, Huawei, Honor, Oppo…) arrêtent les applications en arrière-plan pour économiser la batterie. Si les notifications n\'arrivent pas, désactivez l\'optimisation de batterie pour Goal Widgets (et, sur Xiaomi, autorisez le « démarrage automatique »).</string>
+    <string name="notifications_battery_open">Optimisation de batterie</string>
+    <string name="notif_channel_name">Jalons des objectifs</string>
+    <string name="notif_channel_description">Mois-anniversaires, anniversaires, paliers de jours et rappels avant une date cible</string>
+    <string name="notif_since_elapsed">Ça fait %1$s</string>
+    <string name="notif_countdown_remaining">Plus que %1$s</string>
+    <string name="notif_countdown_tomorrow">C\'est demain !</string>
+    <string name="notif_countdown_today">C\'est aujourd\'hui !</string>
+    <plurals name="notif_countdown_weeks_left">
+        <item quantity="one">Plus qu\'%d semaine</item>
+        <item quantity="many">Plus que %d semaines</item>
+        <item quantity="other">Plus que %d semaines</item>
+    </plurals>
+    <plurals name="notif_since_days_milestone">
+        <item quantity="one">Ça fait %d jour ! 🎉</item>
+        <item quantity="many">Ça fait %d jours ! 🎉</item>
+        <item quantity="other">Ça fait %d jours ! 🎉</item>
+    </plurals>
+    <string name="notif_action_reset">Remettre à zéro</string>
+    <string name="notif_action_reset_confirm">Confirmer la remise à zéro</string>
+    <string name="notif_family_month">Mois-anniversaires</string>
+    <string name="notif_family_month_hint">« Ça fait 3 mois »</string>
+    <string name="notif_family_year">Anniversaires</string>
+    <string name="notif_family_year_hint">« Ça fait 1 an »</string>
+    <string name="notif_family_days">Paliers de jours</string>
+    <string name="notif_family_days_hint">7, 14, 50, 100, 200, 300, 500, 1000 jours…</string>
+    <string name="notif_family_target">Jour J</string>
+    <string name="notif_family_target_hint">« C\'est aujourd\'hui ! »</string>
+    <string name="notif_family_monthly">Rappels mensuels</string>
+    <string name="notif_family_monthly_hint">« Plus que 4 mois »</string>
+    <string name="notif_days_before_title">Rappels avant la date</string>
+    <string name="notif_days_before_other">Autre</string>
+    <string name="notif_days_before_dialog">Rappel combien de jours avant ?</string>
+    <string name="notif_days_before_suffix">jours avant</string>
+    <string name="notif_days_before_eve">La veille</string>
+    <plurals name="notif_days_before">
+        <item quantity="one">%d jour avant</item>
+        <item quantity="many">%d jours avant</item>
+        <item quantity="other">%d jours avant</item>
+    </plurals>
+    <plurals name="notif_weeks_before">
+        <item quantity="one">%d semaine avant</item>
+        <item quantity="many">%d semaines avant</item>
+        <item quantity="other">%d semaines avant</item>
+    </plurals>
+    <string name="notif_time_title">Heure d\'envoi</string>
+    <string name="notif_time_global">Heure générale (réglages des notifications)</string>
+    <string name="notif_time_custom">Propre à cet objectif</string>
+    <string name="notif_time_use_global">Heure générale</string>
+    <string name="weekly_settings_title">Résumé hebdomadaire</string>
+    <string name="weekly_settings_hint">Une notification par semaine avec vos objectifs, du plus proche au plus lointain</string>
+    <string name="weekly_settings_day">Jour</string>
+    <string name="weekly_settings_time">Heure</string>
+    <string name="weekly_settings_try">Voir un exemple maintenant</string>
+    <string name="weekly_settings_nothing">Aucun objectif à résumer (ou notifications refusées)</string>
+    <string name="weekly_channel_name">Résumé hebdomadaire</string>
+    <string name="weekly_channel_description">Une fois par semaine, où en sont vos objectifs</string>
+    <string name="weekly_title">Votre semaine en objectifs</string>
+    <plurals name="weekly_more">
+        <item quantity="one">et %d autre</item>
+        <item quantity="many">et %d autres</item>
+        <item quantity="other">et %d autres</item>
+    </plurals>
+    <string name="notif_reset_done">Compteur remis à zéro : nouvelle série, courage ! 💪</string>
+    <plurals name="notif_countdown_days_left">
+        <item quantity="one">Plus que %d jour</item>
+        <item quantity="many">Plus que %d jours</item>
+        <item quantity="other">Plus que %d jours</item>
+    </plurals>
+
+    <!-- Nouvelle interface (modern-ui) : accueil en cartes, détail, frise, formulaire, widget à graphique. -->
+    <plurals name="home_goal_count">
+        <item quantity="one">%d objectif</item>
+        <item quantity="many">%d objectifs</item>
+        <item quantity="other">%d objectifs</item>
+    </plurals>
+    <string name="home_empty_hint">Touchez « Nouvel objectif » pour commencer.</string>
+    <string name="timeline_open">Frise de tous les objectifs</string>
+    <string name="timeline_title">Frise des objectifs</string>
+    <string name="timeline_today">Aujourd\'hui · %1$s</string>
+    <string name="goal_date_countdown">le %1$s</string>
+    <string name="goal_date_since">depuis le %1$s</string>
+    <!-- Grand nombre du jour J et légendes sous le grand nombre (le nombre est affiché à part). -->
+    <string name="big_number_today">J</string>
+    <string name="caption_today">C\'est aujourd\'hui</string>
+    <plurals name="caption_days_left">
+        <item quantity="one">jour restant</item>
+        <item quantity="many">jours restants</item>
+        <item quantity="other">jours restants</item>
+    </plurals>
+    <plurals name="caption_days_after_target">
+        <item quantity="one">jour depuis l\'échéance</item>
+        <item quantity="many">jours depuis l\'échéance</item>
+        <item quantity="other">jours depuis l\'échéance</item>
+    </plurals>
+    <plurals name="caption_days_since">
+        <item quantity="one">jour depuis</item>
+        <item quantity="many">jours depuis</item>
+        <item quantity="other">jours depuis</item>
+    </plurals>
+    <string name="caption_short_today">aujourd\'hui</string>
+    <plurals name="caption_short_days">
+        <item quantity="one">jour</item>
+        <item quantity="many">jours</item>
+        <item quantity="other">jours</item>
+    </plurals>
+    <plurals name="caption_short_after">
+        <item quantity="one">jour après</item>
+        <item quantity="many">jours après</item>
+        <item quantity="other">jours après</item>
+    </plurals>
+    <plurals name="days_short">
+        <item quantity="one">%d j</item>
+        <item quantity="many">%d j</item>
+        <item quantity="other">%d j</item>
+    </plurals>
+    <plurals name="relative_in_days">
+        <item quantity="one">dans %d j</item>
+        <item quantity="many">dans %d j</item>
+        <item quantity="other">dans %d j</item>
+    </plurals>
+    <plurals name="relative_days_ago">
+        <item quantity="one">il y a %d j</item>
+        <item quantity="many">il y a %d j</item>
+        <item quantity="other">il y a %d j</item>
+    </plurals>
+    <string name="relative_today">aujourd\'hui</string>
+    <string name="joined_dot">%1$s · %2$s</string>
+
+    <!-- Détail d'un objectif. -->
+    <string name="action_back">Retour</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_continue">Continuer</string>
+    <string name="detail_position">%1$d / %2$d</string>
+    <string name="detail_customize">Personnaliser</string>
+    <string name="detail_done">Terminé</string>
+    <string name="detail_customize_hint">Touchez × pour masquer ce que vous n\'utilisez pas</string>
+    <string name="detail_hidden_title">Masqués</string>
+    <string name="detail_part_number">Nombre</string>
+    <string name="detail_part_caption">Légende</string>
+    <string name="detail_part_chart">Graphique</string>
+    <string name="detail_part_timeline">Frise</string>
+    <string name="detail_hidden_chart">Graphique %1$s</string>
+    <string name="action_hide">Masquer %1$s</string>
+    <string name="action_restore">Remettre %1$s</string>
+    <string name="detail_percent_of_path">%1$s du chemin</string>
+    <string name="chart_dots">Points</string>
+    <string name="chart_ring">Anneau</string>
+    <string name="chart_arcs">Arcs</string>
+    <string name="chart_bars">Barres</string>
+    <string name="dots_unit_day">1 point = 1 jour</string>
+    <string name="dots_unit_week">1 point = 1 semaine</string>
+    <string name="dots_unit_month">1 point = 1 mois</string>
+    <string name="ring_caption_countdown">du chemin</string>
+    <string name="ring_caption_since">vers %1$s</string>
+    <string name="ring_arrival">Arrivée le %1$s</string>
+    <string name="ring_reached">Objectif atteint</string>
+    <string name="ring_milestone_footnote">%1$s le %2$s · encore %3$s</string>
+    <string name="arcs_week_label">sem. du %1$s</string>
+    <string name="arcs_unit_day">1 arc = 1 jour</string>
+    <string name="arcs_unit_week">1 arc = 1 semaine</string>
+    <string name="arcs_unit_month">1 arc = 1 mois</string>
+    <plurals name="arcs_unit_years">
+        <item quantity="one">1 arc = %d an</item>
+        <item quantity="many">1 arc = %d ans</item>
+        <item quantity="other">1 arc = %d ans</item>
+    </plurals>
+    <string name="bars_unit_day">1 barre = 1 jour · hauteur = chemin parcouru</string>
+    <string name="bars_unit_week">1 barre = 1 semaine · hauteur = chemin parcouru</string>
+    <string name="bars_unit_month">1 barre = 1 mois · hauteur = chemin parcouru</string>
+    <string name="strip_title_countdown">Frise · départ → cible</string>
+    <string name="strip_title_since">Frise · depuis le départ</string>
+    <string name="strip_start">Départ · %1$s</string>
+    <string name="strip_target">🎯 %1$s</string>
+    <string name="strip_today">Aujourd\'hui</string>
+
+    <!-- Formulaire. -->
+    <string name="form_title_placeholder_countdown">Vacances, examen…</string>
+    <string name="form_title_placeholder_since">Sans fumer, sport…</string>
+    <string name="form_choose_emoji">Choisir un emoji</string>
+    <string name="form_date_start">Départ</string>
+    <string name="form_date_target">Cible</string>
+    <plurals name="form_duration">
+        <item quantity="one">→ %d jour</item>
+        <item quantity="many">→ %d jours</item>
+        <item quantity="other">→ %d jours</item>
+    </plurals>
+    <string name="form_duration_until_today">%1$s jusqu\'à aujourd\'hui</string>
+    <string name="form_sheet_since">Depuis quand ?</string>
+    <plurals name="form_sheet_duration">
+        <item quantity="one">durée %d j</item>
+        <item quantity="many">durée %d j</item>
+        <item quantity="other">durée %d j</item>
+    </plurals>
+    <string name="form_suggest_in_week">Dans 1 semaine</string>
+    <string name="form_suggest_month">1 mois</string>
+    <string name="form_suggest_3_months">3 mois</string>
+    <string name="form_suggest_year">1 an</string>
+    <string name="form_suggest_new_year">Nouvel an</string>
+    <string name="form_suggest_week_ago">Il y a 1 semaine</string>
+    <string name="form_suggest_jan_first">1er janvier</string>
+    <string name="action_validate">Valider</string>
+    <string name="form_create">Créer l\'objectif</string>
+    <string name="form_continue_hint">La cible est passée : compter depuis cette date</string>
+    <string name="form_continue_confirm_title">Continuer en compteur « depuis » ?</string>
+    <string name="form_continue_confirm_message">Le compte à rebours devient un compteur « depuis » sa date cible. Le titre, la couleur et l\'emoji sont gardés.</string>
+    <string name="form_delete">Supprimer l\'objectif</string>
+    <string name="form_delete_hint">Définitif, widgets compris</string>
+    <string name="form_delete_confirm_message">« %1$s » disparaîtra de l\'app et de ses widgets. Cette action est définitive.</string>
+
+    <!-- Widget à graphique et sa configuration. -->
+    <string name="widget_config_header">Widget</string>
+    <string name="widget_config_goal">Objectif</string>
+    <string name="widget_config_chart">Graphique</string>
+    <string name="widget_config_chart_small">Graphique (le petit format garde l\'anneau)</string>
+    <string name="widget_config_parts">Éléments</string>
+    <string name="widget_config_theme">Style</string>
+    <string name="widget_list_name">Liste</string>
+    <!-- Exemples des aperçus du sélecteur de widgets. -->
+    <string name="widget_preview_sample_title">🎓 Examen</string>
+    <string name="widget_preview_sample_caption">jours restants · 64 %</string>
+    <string name="widget_preview_sample_status">Dans 42 jours</string>
+    <string name="widget_preview_list_trip">Voyage</string>
+    <string name="widget_preview_list_trip_status">Dans 12 jours</string>
+    <string name="widget_preview_list_since">Sans fumer</string>
+    <string name="widget_preview_list_since_status">Depuis 187 jours</string>
+    <string name="widget_list_description">Tous vos objectifs dans un seul widget</string>
+    <string name="widget_list_header">Mes objectifs</string>
+    <string name="widget_list_empty">Aucun objectif pour l\'instant. Touchez pour en créer un.</string>
+    <string name="widget_theme_vivid">Vif</string>
+    <string name="widget_theme_soft">Doux</string>
+    <string name="widget_theme_midnight">Nuit</string>
+    <string name="widget_part_title">Titre</string>
+    <string name="widget_part_number">Nombre</string>
+    <string name="widget_part_caption">Légende</string>
+    <string name="widget_part_chart">Graphique</string>
+    <string name="widget_part_timeline">Mini frise</string>
+    <string name="widget_size_small">Petit</string>
+    <string name="widget_size_medium">Moyen</string>
+    <string name="widget_size_large">Grand</string>
+    <string name="widget_size_hint">Sur l\'écran d\'accueil, la présentation suit la taille du widget : redimensionnez-le.</string>
+    <string name="widget_config_add">Ajouter le widget</string>
+    <string name="widget_config_update">Mettre à jour le widget</string>
+    <string name="widget_preview_a11y">Aperçu du widget</string>
+
+    <!-- Compteurs « série » : remise à zéro, record et historique. -->
+    <string name="goal_form_repeat_yearly">Chaque année</string>
+    <string name="goal_form_repeat_yearly_footer">Anniversaire, fête, échéance annuelle : une fois la date passée, le compte à rebours repart pour l\'année suivante.</string>
+    <string name="shortcut_new_goal">Nouvel objectif</string>
+    <string name="form_archive">Archiver</string>
+    <string name="form_archive_hint">Ranger dans « Archivés » en bas de l\'accueil, sans notification</string>
+    <string name="form_unarchive">Sortir de l\'archive</string>
+    <string name="form_unarchive_hint">Remettre l\'objectif dans la liste principale</string>
+    <plurals name="home_archived_count">
+        <item quantity="one">Archivé (%d)</item>
+        <item quantity="many">Archivés (%d)</item>
+        <item quantity="other">Archivés (%d)</item>
+    </plurals>
+    <string name="form_duplicate">Dupliquer</string>
+    <string name="form_duplicate_hint">Créer une copie avec les mêmes dates et réglages</string>
+    <string name="form_duplicate_title">%1$s (copie)</string>
+    <string name="goal_form_streak">Série (remise à zéro)</string>
+    <string name="goal_form_streak_footer">Ajoute un bouton pour remettre le compteur à zéro (rechute, nouvel essai), avec le record et l\'historique des séries.</string>
+    <string name="streak_reset_action">Remettre à zéro</string>
+    <string name="streak_reset_confirm_title">Remettre à zéro ?</string>
+    <plurals name="streak_reset_confirm_message">
+        <item quantity="one">La série de %1$d jour de « %2$s » sera gardée dans l\'historique.</item>
+        <item quantity="many">La série de %1$d jours de « %2$s » sera gardée dans l\'historique.</item>
+        <item quantity="other">La série de %1$d jours de « %2$s » sera gardée dans l\'historique.</item>
+    </plurals>
+    <string name="streak_reset_from">Le compteur repart le %1$s</string>
+    <string name="streak_reset_change_date">Changer la date</string>
+    <string name="streak_record">Record</string>
+    <string name="streak_new_record">Record en cours !</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <plurals name="streak_reset_count">
+        <item quantity="one">%d remise à zéro</item>
+        <item quantity="many">%d remises à zéro</item>
+        <item quantity="other">%d remises à zéro</item>
+    </plurals>
+    <string name="streak_history_title">Séries passées</string>
+    <string name="streak_history_row">Du %1$s au %2$s</string>
+    <string name="widget_reset_confirm">Confirmer ?</string>
+    <string name="widget_record">Record %1$d j</string>
+
+    <!-- Premier lancement guidé. -->
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_create">Créer mon premier objectif</string>
+    <string name="onboarding_1_title">Vos dates importantes</string>
+    <string name="onboarding_1_text">Un examen, un voyage, un anniversaire… ou depuis combien de temps vous avez arrêté de fumer. Les jours se comptent tout seuls.</string>
+    <string name="onboarding_2_title">Sur l\'écran d\'accueil</string>
+    <string name="onboarding_2_text">Posez un widget par objectif, ou la liste de tous. Depuis un objectif, touchez + pour l\'ajouter à l\'écran d\'accueil.</string>
+    <string name="onboarding_3_title">Des rappels au bon moment</string>
+    <string name="onboarding_3_text">J-30, J-7, la veille, le jour J, chaque mois… Vos objectifs restent sur votre téléphone : ni compte, ni publicité.</string>
+
+    <!-- « Ajouter à l'écran d'accueil » (widget déjà lié à l'objectif). -->
+    <string name="pin_widget">Ajouter à l\'écran d\'accueil</string>
+    <string name="pin_widget_goal">Widget « Objectif »</string>
+    <string name="pin_widget_grid">Widget « Grille »</string>
+    <string name="pin_widget_manual">Votre écran d\'accueil ne permet pas d\'ajouter un widget depuis l\'app. Faites un appui long sur un espace vide de l\'écran d\'accueil, choisissez « Widgets », puis « Goal Widgets ».</string>
+    <string name="pin_widget_offer">Objectif créé. Le voir sur l\'écran d\'accueil ?</string>
+    <string name="pin_widget_offer_action">Ajouter</string>
+
+    <!-- Mises à jour proposées par le Play Store (app ouverte uniquement). -->
+    <string name="update_version_check">Version %1$s · Rechercher une mise à jour</string>
+    <string name="update_checking">Recherche…</string>
+    <string name="update_up_to_date">Application à jour</string>
+    <string name="update_check_failed">Recherche impossible (Play Store indisponible ?)</string>
+    <string name="update_available_install">Mise à jour disponible — installer</string>
+    <string name="update_in_progress">Téléchargement de la mise à jour…</string>
+    <string name="update_ready_restart">Mise à jour prête — redémarrer</string>
+    <string name="update_failed">Mise à jour impossible</string>
+</resources>

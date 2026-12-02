@@ -76,7 +76,10 @@ swift test                 # ou ouvrir Package.swift dans Xcode et lancer les te
 
 ## Localisation
 
-Les textes sont externalisés, français par défaut, avec les mêmes clés sur les deux plateformes :
+Les textes sont externalisés, avec les mêmes clés sur les deux plateformes :
 
-- Android : `android/app/src/main/res/values/strings.xml` (ajouter `values-xx/` pour d'autres langues) ;
+- Android : **anglais par défaut** (`android/app/src/main/res/values/strings.xml`, utilisé pour toute langue
+  non traduite) et **français** (`values-fr/strings.xml`). Toute nouvelle chaîne s'ajoute dans les deux
+  fichiers ; une nouvelle langue = `values-xx/` + `localeFilters` (`app/build.gradle.kts`) +
+  `res/xml/locales_config.xml` (choix de la langue par app, Android 13+) ;
 - iOS : `ios/GoalWidgets/fr.lproj/Localizable.strings` (ajouter `xx.lproj/`).

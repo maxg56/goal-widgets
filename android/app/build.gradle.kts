@@ -18,9 +18,12 @@ android {
         // -PversionName=<tag vX.Y.Z sans le v>) et android-preview.yml. En local : 1 / 0.1.0.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "0.1.0"
-        // Seul le français est traduit : les traductions des bibliothèques (Material, Compose…) dans
-        // d'autres langues ne font que grossir l'APK. Ajouter ici toute nouvelle langue (values-xx/).
-        resourceConfigurations += listOf("fr")
+    }
+    androidResources {
+        // Anglais (values/, langue par défaut) et français (values-fr/) : les traductions des
+        // bibliothèques (Material, Compose…) dans d'autres langues ne feraient que grossir l'app.
+        // Ajouter ici toute nouvelle langue (values-xx/), ainsi que dans res/xml/locales_config.xml.
+        localeFilters += listOf("en", "fr")
     }
 
     // Signature de la release : la CLÉ D'ENVOI du Play Store (upload key, cf. docs/play-store.md),
@@ -162,7 +165,7 @@ tasks.withType<Test>().configureEach {
         systemProperty("widgetScreenshots", "true")
     } else {
         // Robolectric démarre un bac à sable lourd : hors -Pscreenshots, la classe n'est pas lancée.
-        filter.excludeTestsMatching("*WidgetScreenshots")
+        filter.excludeTestsMatching("*WidgetScreenshots*")
     }
     // Schémas Room exportés (app/schemas) lus par Migration1To2Test.
     val schemas = layout.projectDirectory.dir("schemas")

@@ -111,5 +111,6 @@ les mettre à jour. Parcours à indiquer aux personnes concernées :
 
 Les captures de `phone-screenshots/` sont des rendus des widgets (`WidgetScreenshots`, Robolectric)
 mis en page en 1080 × 1920. Pour les refaire : récupérer `widget-screenshots.zip` d'une pré-release
-`preview-*` et remplacer les images en gardant ce format (2 à 8 captures, PNG ou JPEG, 16:9 ou 9:16).
-Les fiches sans captures propres (ex. `en-US`) reprennent celles de la langue par défaut.
+`preview-*` (sous-dossiers `en/` et `fr/`) et remplacer les images en gardant ce format (2 à 8
+captures, PNG ou JPEG, 16:9 ou 9:16). Une fiche sans captures propres reprend celles de la langue
+par défaut (fr-FR) : ajouter `listings/en-US/graphics/phone-screenshots/` à partir de `en/`.

@@ -119,9 +119,15 @@ class GoalListViewModel(
         onOrderChanged(order)
     }
 
-    fun add(goal: Goal, style: GoalStyle = GoalStyle.NONE, options: GoalOptions = GoalOptions()) {
+    /** Ajoute l'objectif ; [onAdded] reçoit son id une fois écrit (proposition de widget, avis). */
+    fun add(
+        goal: Goal,
+        style: GoalStyle = GoalStyle.NONE,
+        options: GoalOptions = GoalOptions(),
+        onAdded: (Long) -> Unit = {},
+    ) {
         viewModelScope.launch {
-            dao.insert(
+            val id = dao.insert(
                 GoalEntity.from(
                     goal,
                     createdAtMillis = clockMillis(),
@@ -135,6 +141,7 @@ class GoalListViewModel(
             // « Chaque année » avec une date déjà passée : directement l'occurrence suivante.
             dao.rollYearly(LocalDate.now())
             onGoalsChanged()
+            onAdded(id)
         }
     }
 

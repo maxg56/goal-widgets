@@ -1,5 +1,14 @@
 package app.goalwidgets.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import app.goalwidgets.widget.PinWidget
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -224,6 +233,8 @@ fun GoalDetailScreen(
                         Pill(stringResource(R.string.detail_done), Icons.Filled.Check, solid = true) { editing = false }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            PinMenu(current.id)
+                            Spacer(Modifier.width(8.dp))
                             ShareMenu(onImage = { onShareImage(current) }, onFile = { onShare(current) })
                             Spacer(Modifier.width(8.dp))
                             RoundIcon(Icons.Filled.Edit, stringResource(R.string.detail_customize)) { editing = true }
@@ -304,6 +315,38 @@ private fun hiddenItems(
         resources.getString(R.string.detail_hidden_chart, GoalLabels.chartName(resources, kind)) to { update(layout.restore(kind)) }
     }
 
+/**
+ * « Ajouter à l'écran d'accueil » : widget « Objectif » ou « Grille » déjà lié à [goalId]. Lanceur
+ * incompatible : explication du chemin manuel.
+ */
+@Composable
+private fun PinMenu(goalId: Long) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    fun pin(kind: PinWidget.Kind) {
+        open = false
+        if (!PinWidget.request(context, goalId, kind)) help = true
+    }
+    Box {
+        RoundIcon(Icons.Filled.Add, stringResource(R.string.pin_widget)) {
+            if (PinWidget.isSupported(context)) open = true else help = true
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.pin_widget_goal)) }, onClick = { pin(PinWidget.Kind.GOAL) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.pin_widget_grid)) }, onClick = { pin(PinWidget.Kind.GRID) })
+        }
+    }
+    if (help) {
+        AlertDialog(
+            onDismissRequest = { help = false },
+            confirmButton = { TextButton(onClick = { help = false }) { Text(stringResource(R.string.action_ok)) } },
+            title = { Text(stringResource(R.string.pin_widget)) },
+            text = { Text(stringResource(R.string.pin_widget_manual)) },
+        )
+    }
+}
+
 /** Bouton « Partager » : en image (carte PNG) ou en fichier (à importer dans Goal Widgets). */
 @Composable
 private fun ShareMenu(onImage: () -> Unit, onFile: () -> Unit) {
@@ -326,7 +369,9 @@ private fun ShareMenu(onImage: () -> Unit, onFile: () -> Unit) {
 @Composable
 private fun RoundIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)).clickable(onClickLabel = description, onClick = onClick),
+        // Cercle de 38 dp, zone tactile de 48 dp (accessibilité).
+        Modifier.minimumInteractiveComponentSize().size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f))
+            .clickable(onClickLabel = description, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(18.dp)) }
 }
@@ -452,7 +497,15 @@ private fun DetailPage(
                             },
                             label = "chart",
                         ) { kind ->
-                            val m = Modifier.fillMaxSize()
+                            // Graphiques dessinés (points, arcs, barres) : lus par TalkBack comme
+                            // « Graphique Barres · 64 % du chemin » (l'anneau affiche déjà ses textes).
+                            val chartDescription = listOfNotNull(
+                                resources.getString(R.string.detail_hidden_chart, GoalLabels.chartName(resources, kind)),
+                                state.percent?.let { resources.getString(R.string.detail_percent_of_path, GoalLabels.percent(resources, it)) },
+                            ).joinToString(" · ")
+                            val m = Modifier.fillMaxSize().then(
+                                if (kind == ChartKind.RING) Modifier else Modifier.clearAndSetSemantics { contentDescription = chartDescription },
+                            )
                             when (kind) {
                                 ChartKind.DOTS -> DotsChartView(remember(goal, today, unit) { DotGrid.compute(goal, today, DotPeriod.WHOLE, unit) }, accent, isSettled, m)
                                 ChartKind.RING -> RingChartView(remember(goal, today) { RingChart.compute(goal, today) }, accent, isSettled, m)

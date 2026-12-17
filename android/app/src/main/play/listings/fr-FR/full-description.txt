@@ -1,0 +1,21 @@
+Combien de jours avant l'examen, le voyage, le mariage ? Depuis combien de temps avez-vous arrêté de fumer ? Goal Widgets affiche vos dates importantes directement sur l'écran d'accueil, et les met à jour tout seul chaque jour à minuit.
+
+COMPTES À REBOURS ET COMPTEURS « DEPUIS »
+• Compte à rebours : jours restants et pourcentage du chemin parcouru entre la date de départ et la date cible.
+• Compteur « depuis » : temps écoulé en jours et en forme lisible (« 1 an 3 mois 2 jours »).
+• Séries : remettez un compteur à zéro après une rechute, gardez votre record et l'historique.
+• « Chaque année » : anniversaires et fêtes repartent automatiquement pour l'année suivante.
+
+DES WIDGETS POUR TOUS LES GOÛTS
+• Widget « Objectif » : anneau, arcs, barres ou points, en plusieurs tailles.
+• Widget « Grille » : un point par jour, par semaine ou par mois.
+• Widget « Liste » : tous vos objectifs d'un coup d'œil.
+• Trois habillages : Vif, Doux (suit le mode clair/sombre et Material You) et Nuit (fond OLED).
+
+DES RAPPELS AU BON MOMENT
+• Notifications de jalons : J-30, J-7, veille, jour J, chaque mois et chaque anniversaire.
+• Heure d'envoi au choix, réglage par objectif, résumé hebdomadaire.
+
+VOS DONNÉES RESTENT CHEZ VOUS
+• Aucun compte, aucune publicité, aucun suivi : tout est stocké sur votre téléphone.
+• Export / import dans un fichier, partage d'un objectif ou d'une image de votre progression.

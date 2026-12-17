@@ -57,8 +57,8 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
-import app.goalwidgets.update.UpdateSettingsRow
 import java.time.LocalTime
+import app.goalwidgets.update.UpdateSettingsRow
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -129,7 +129,7 @@ fun NotificationSettingsScreen(
                 }
             }
             HorizontalDivider()
-            // Mises à jour automatiques : version installée et recherche manuelle.
+            // Version installée et recherche manuelle d'une mise à jour sur le Play Store.
             UpdateSettingsRow()
             // Outils de test (t14) : le code n'existe que dans les builds de debug (src/debug).
             if (BuildConfig.DEBUG) NotificationDebugSection()
@@ -200,10 +200,11 @@ private fun WeeklySummarySection() {
                 Text(stringResource(R.string.weekly_settings_time))
                 Text(settings.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)), color = MaterialTheme.colorScheme.primary)
             }
+            val nothingToSummarize = stringResource(R.string.weekly_settings_nothing)
             OutlinedButton(onClick = {
                 scope.launch {
                     if (!WeeklySummary.show(context)) {
-                        Toast.makeText(context, context.getString(R.string.weekly_settings_nothing), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, nothingToSummarize, Toast.LENGTH_SHORT).show()
                     }
                 }
             }) { Text(stringResource(R.string.weekly_settings_try)) }

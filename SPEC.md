@@ -97,7 +97,7 @@ Un widget de bureau (ordinateur) est un bonus facultatif, hors périmètre de ce
   - Widgets : chaque instance de widget stocke l'`id` de l'objectif choisi, et pour le widget « Objectif » le graphique affiché (anneau par défaut, arcs, barres, points) et les éléments retirés (configuration via un écran de choix sur Android, `AppIntent` configurable sur iOS). Rafraîchissement programmé à minuit local (timeline iOS ; `updatePeriodMillis` + alarme minuit sur Android) et forcé après toute modification dans l'app.
 - **Interface (modern-ui)** : accueil en cartes ; appui → détail de l'objectif (grand nombre, graphique au choix — points, anneau, arcs, barres —, frise de l'objectif, personnalisable) ; frise de tous les objectifs en sous-écran. Les calculs des graphiques (périodes, hauteurs, prochain cap d'un « depuis », positions de la frise) sont dans le module pur et figés par `shared-cases/charts.json`.
 - **Unité des graphiques (Android)** : barres, arcs et grille de points se découpent par jour, semaine ou mois. Réglage général dans le menu ⋮ de l'accueil (« Automatique » par défaut = règle selon la durée) ; chaque objectif peut le remplacer dans son formulaire (« Général » = hérite, colonne `chartUnit` du schéma v4, non exportée). Une unité qui donnerait trop de périodes (plus de 31 barres, 12 arcs ou 366 points) passe à l'unité au-dessus. La grille des périodes « mois » / « semaine » du widget reste au jour. Logique dans `:core` (`ChartUnit.resolve`, `compute(…, unit)`), testée.
-- **Localisation** : chaînes externalisées dès le départ, français par défaut.
+- **Localisation** : chaînes externalisées dès le départ. Android : anglais par défaut (toute langue non traduite), français ; choix de la langue par app (Android 13+).
 - **Cohérence entre les deux plateformes** : le moteur et le planificateur sont écrits deux fois (Kotlin et Swift). Leur comportement est figé par un **jeu de cas partagé** (fichier de données : objectif + date du jour → sortie attendue) que les deux suites de tests exécutent.
 
 ### Compteurs « série » (remise à zéro)
@@ -125,13 +125,12 @@ Un widget de bureau (ordinateur) est un bonus facultatif, hors périmètre de ce
 - **Raccourcis de l'icône** (dynamiques, `ShortcutManagerCompat`) : « Nouvel objectif » (formulaire de création) et les 3 objectifs non archivés les plus proches.
 - **Partager en image** : carte PNG 1080 × 1350 dans la couleur de l'objectif ; le partage du fichier à importer reste proposé.
 
-### Mises à jour automatiques (Android)
+### Distribution (Android) : Play Store
 
-- **Publication** : chaque push sur `main` touchant `android/`, `shared-cases/` ou le workflow lance `.github/workflows/android-release.yml` (aussi déclenchable à la main) : `./gradlew test assembleRelease`, APK signé avec la clé de debug de l'appareil (secrets `SIGNING_*`), GitHub Release `build-<versionCode>` « Goal Widgets <versionName> » marquée *latest* (corps = message du commit, 10 dernières gardées). `versionCode` = 1000 + numéro d'exécution (toujours au-dessus du build de debug local, `versionCode` 1), `versionName` = `1.<run> (<sha court>)`.
-- **Recherche, seulement app ouverte** : à chaque retour au premier plan puis toutes les 15 min tant qu'elle reste visible (aucun service, aucune tâche de fond). Un `GET` anonyme sur `api.github.com/repos/maxg56/goal-widgets/releases/latest` (User-Agent `GoalWidgets-Updater`, aucune donnée personnelle) ; échec réseau = rien. Logique pure dans `:core` (`LatestRelease.parse` / `isNewerThan`, testée).
-- **Installation** : APK téléchargé dans le cache (taille vérifiée), signature comparée à l'app installée (différente → « Mise à jour impossible (signature différente) », pas de nouvel essai automatique pour cette version), puis session `PackageInstaller`. La première fois Android demande l'autorisation « sources inconnues » (pastille discrète, jamais de popup forcée) puis une confirmation ; ensuite, sur Android 12+, les mises à jour suivantes s'installent sans confirmation. L'app se ferme à la fin de l'installation (remplacement par le système) ; les données sont conservées.
-- **Interface** : pastille « Mise à jour en cours… » pendant le téléchargement ; ligne « Version x · Rechercher une mise à jour » dans les réglages des notifications.
-- **Samsung** : le « Bloqueur automatique » (Auto Blocker) interdit l'installation d'applications hors Play Store ; il doit rester désactivé pour que l'app se mette à jour.
+- **Canal unique : Google Play.** Plus de mise à jour depuis GitHub (updater, permissions d'installation et `INTERNET` retirés) : l'app n'accède pas au réseau.
+- **Build** : AAB `bundleRelease` signé avec la clé d'envoi (Play App Signing), `.github/workflows/android-play.yml` (tag `vX.Y.Z` → piste interne ; lancement manuel : piste, statut, fiche). `versionCode` = 100 + numéro d'exécution du workflow, `versionName` = tag.
+- **Fiche du store** versionnée dans `android/app/src/main/play/` (Gradle Play Publisher), politique de confidentialité dans `docs/privacy-policy.md`, procédure complète dans `docs/play-store.md`.
+- **Builds « preview »** des branches : inchangés (APK en pré-release GitHub, installé à côté de l'app).
 
 ## Testing Decisions
 

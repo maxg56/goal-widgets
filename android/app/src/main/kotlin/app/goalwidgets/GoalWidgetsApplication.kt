@@ -1,6 +1,7 @@
 package app.goalwidgets
 
 import android.app.Application
+import android.os.StrictMode
 import app.goalwidgets.core.ChartUnit
 import app.goalwidgets.data.GoalDatabase
 import app.goalwidgets.notifications.DailyRescheduleWorker
@@ -8,7 +9,7 @@ import app.goalwidgets.notifications.MilestoneNotifications
 import app.goalwidgets.notifications.WeeklySummary
 import app.goalwidgets.shortcuts.AppShortcuts
 import app.goalwidgets.ui.ChartSettings
-import app.goalwidgets.update.AppUpdater
+import app.goalwidgets.update.PlayUpdates
 import app.goalwidgets.widget.GoalWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,8 +23,8 @@ class GoalWidgetsApplication : Application() {
     /** Travail de fond lié au processus (reprogrammation des notifications). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** Mises à jour depuis les GitHub Releases, déclenchées par MainActivity quand l'app est ouverte. */
-    val updater: AppUpdater by lazy { AppUpdater(this, scope) }
+    /** Mises à jour proposées par le Play Store, vérifiées par MainActivity quand l'app est ouverte. */
+    val updates: PlayUpdates by lazy { PlayUpdates(this) }
 
     /** Réglage général de l'unité des graphiques (jour / semaine / mois / auto). */
     val chartSettings: ChartSettings by lazy { ChartSettings(this) }
@@ -36,12 +37,17 @@ class GoalWidgetsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Builds de debug : accès disque/réseau sur le thread principal et fuites signalés dans logcat
+        // (aucun effet en release). Cible : aucun ANR dans Android Vitals.
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+            StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
+        }
         // Démarrage de l'app : canal, tâche quotidienne et reprogrammation de l'horizon.
         MilestoneNotifications.createChannel(this)
         WeeklySummary.createChannel(this)
         DailyRescheduleWorker.enqueue(this)
         rescheduleNotifications()
-        scope.launch(Dispatchers.IO) { AppUpdater.purgeStaleDownloads(this@GoalWidgetsApplication) }
         scope.launch {
             rollYearly()
             AppShortcuts.update(this@GoalWidgetsApplication)

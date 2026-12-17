@@ -3,30 +3,33 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.play.publisher)
 }
 
 android {
     namespace = "app.goalwidgets"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.goalwidgets"
         minSdk = 26 // Android 8.0
-        targetSdk = 35
-        // Surchargés par la CI (-PversionCode=1000+run, -PversionName="1.<run> (<sha>)") ;
-        // en local : valeurs historiques (versionCode 1 = build de debug installé à la main).
+        targetSdk = 36
+        // Surchargés par la CI : android-play.yml (-PversionCode=<numéro du build Play>,
+        // -PversionName=<tag vX.Y.Z sans le v>) et android-preview.yml. En local : 1 / 0.1.0.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "0.1.0"
-        // Mises à jour automatiques depuis les GitHub Releases (désactivées pour les builds « preview »).
-        buildConfigField("boolean", "AUTO_UPDATE", "true")
-        // Seul le français est traduit : les traductions des bibliothèques (Material, Compose…) dans
-        // d'autres langues ne font que grossir l'APK. Ajouter ici toute nouvelle langue (values-xx/).
-        resourceConfigurations += listOf("fr")
+    }
+    androidResources {
+        // Anglais (values/, langue par défaut) et français (values-fr/) : les traductions des
+        // bibliothèques (Material, Compose…) dans d'autres langues ne feraient que grossir l'app.
+        // Ajouter ici toute nouvelle langue (values-xx/), ainsi que dans res/xml/locales_config.xml.
+        localeFilters += listOf("en", "fr")
     }
 
-    // Signature de la release publiée par la CI (.github/workflows/android-release.yml) : la clé
-    // de debug de l'appareil, pour que la mise à jour s'installe par-dessus le build de debug
-    // sans perte de données. Sans ces variables (build local), la release reste non signée.
+    // Signature de la release : la CLÉ D'ENVOI du Play Store (upload key, cf. docs/play-store.md),
+    // fournie par la CI (.github/workflows/android-play.yml) via ces variables d'environnement.
+    // Google re-signe ensuite l'app avec la clé de l'app (Play App Signing). Sans ces variables
+    // (build local), la release reste non signée. Aucun fichier de clé dans le dépôt.
     val releaseKeystore = providers.environmentVariable("SIGNING_KEYSTORE_PATH").orNull
     signingConfigs {
         if (releaseKeystore != null) {
@@ -48,24 +51,25 @@ android {
             if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
         }
         // Build de test d'une branche (.github/workflows/android-preview.yml) : identique à la release
-        // (minifiée) mais installée À CÔTÉ de l'app (autre applicationId, autre nom), sans mise à jour auto.
+        // (minifiée) mais installée À CÔTÉ de l'app (autre applicationId, autre nom).
         create("preview") {
             initWith(getByName("release"))
             applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
             matchingFallbacks += listOf("release")
-            buildConfigField("boolean", "AUTO_UPDATE", "false")
             signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
+    bundle {
+        // Langue choisie dans l'app (Android 13+, locales_config) : toutes les langues dans le
+        // module de base, sinon une langue différente de celle du système pourrait manquer.
+        language { enableSplit = false }
+    }
+    // Les builds « preview » (autre applicationId) ne vont jamais sur le Play Store.
+    playConfigs { register("preview") { enabled.set(false) } }
     sourceSets {
         // Même code « sans debug » que la release (NotificationDebugSection vide).
         getByName("preview") { java.srcDir("src/release/kotlin") }
-    }
-    // Bloc de métadonnées des dépendances (réservé au Play Store) : inutile hors Play Store.
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
     }
     packaging {
         resources {
@@ -77,9 +81,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG : section « Debug » des notifications (t14).
@@ -90,6 +91,31 @@ android {
         // Captures des widgets (WidgetScreenshots, Robolectric) : ressources Android des bibliothèques.
         unitTests.isIncludeAndroidResources = true
     }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+// Envoi sur le Play Store (Gradle Play Publisher) : `./gradlew publishReleaseBundle` envoie l'AAB,
+// les notes de version et la fiche (textes et images de src/main/play/) — cf. docs/play-store.md.
+// Lancé par .github/workflows/android-play.yml ; la clé du compte de service n'est jamais commitée.
+play {
+    providers.environmentVariable("PLAY_SERVICE_ACCOUNT_JSON_PATH").orNull?.let {
+        serviceAccountCredentials.set(file(it))
+    }
+    defaultToAppBundles.set(true)
+    // -PplayTrack=internal|alpha|beta|production (internal par défaut).
+    track.set(providers.gradleProperty("playTrack").orElse("internal"))
+    // -PplayStatus=draft|completed : « draft » tant que l'app n'a jamais été publiée (exigé par Google).
+    releaseStatus.set(
+        when (providers.gradleProperty("playStatus").orNull) {
+            "completed" -> com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED
+            else -> com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT
+        },
+    )
 }
 
 ksp {
@@ -106,6 +132,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -114,6 +141,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
+    // Mises à jour et avis dans l'app, via l'application Google Play (aucune permission réseau).
+    implementation(libs.play.app.update.ktx)
+    implementation(libs.play.review.ktx)
+    implementation(libs.androidx.fragment)
 
     // Tests JVM de la migration Room (SQLite réel via JDBC, sans appareil ni Robolectric).
     testImplementation(platform("org.junit:junit-bom:5.11.3"))
@@ -134,7 +165,7 @@ tasks.withType<Test>().configureEach {
         systemProperty("widgetScreenshots", "true")
     } else {
         // Robolectric démarre un bac à sable lourd : hors -Pscreenshots, la classe n'est pas lancée.
-        filter.excludeTestsMatching("*WidgetScreenshots")
+        filter.excludeTestsMatching("*WidgetScreenshots*")
     }
     // Schémas Room exportés (app/schemas) lus par Migration1To2Test.
     val schemas = layout.projectDirectory.dir("schemas")

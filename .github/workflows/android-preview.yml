@@ -4,7 +4,6 @@
 # L'APK preview s'installe À CÔTÉ de l'app (applicationId app.goalwidgets.preview, nom
 # « Goal Widgets (test) ») : aucun risque pour les données de l'app principale. Pour y retrouver ses
 # objectifs : Exporter dans l'app, puis Importer dans la preview.
-# Une pré-release n'est jamais « latest » : la mise à jour auto de l'app (releases/latest) l'ignore.
 name: Android preview
 
 on:

@@ -30,7 +30,7 @@ les cas existants. Toute modification du comportement commence par l'ajout d'un 
 
 ## Android
 
-Prérequis : JDK 17 et SDK Android (plateforme 35), `ANDROID_HOME` défini (ou `android/local.properties` avec `sdk.dir=...`).
+Prérequis : JDK 17 et SDK Android (plateforme 36), `ANDROID_HOME` défini (ou `android/local.properties` avec `sdk.dir=...`).
 
 ```bash
 cd android
@@ -41,6 +41,11 @@ cd android
 
 Ou ouvrir le dossier `android/` dans Android Studio et lancer la configuration `app`.
 
+### Publication sur le Play Store
+
+AAB signé et envoi automatique par `.github/workflows/android-play.yml` (tag `vX.Y.Z`). Clés, secrets,
+fiche du store, test fermé et mise en production : [docs/play-store.md](docs/play-store.md).
+
 ### Builds « preview » des branches
 
 Chaque push sur une branche autre que `main` (workflow `android-preview.yml`) lance les tests et publie
@@ -50,8 +55,7 @@ widgets (`widget-screenshots.zip`) quand la branche les produit.
 - L'APK preview s'installe **à côté** de l'app (`app.goalwidgets.preview`, « Goal Widgets (test) »,
   icône orange) : aucun risque pour les données de l'app principale.
 - Pour y retrouver ses objectifs : *Exporter* dans l'app, puis *Importer* dans la preview.
-- Il est minifié comme la release (R8) et ne se met pas à jour tout seul. Une pré-release n'est jamais
-  « latest » : la mise à jour automatique de l'app l'ignore.
+- Il est minifié comme la release (R8) et ne se met pas à jour tout seul.
 
 ## iOS
 
@@ -72,7 +76,10 @@ swift test                 # ou ouvrir Package.swift dans Xcode et lancer les te
 
 ## Localisation
 
-Les textes sont externalisés, français par défaut, avec les mêmes clés sur les deux plateformes :
+Les textes sont externalisés, avec les mêmes clés sur les deux plateformes :
 
-- Android : `android/app/src/main/res/values/strings.xml` (ajouter `values-xx/` pour d'autres langues) ;
+- Android : **anglais par défaut** (`android/app/src/main/res/values/strings.xml`, utilisé pour toute langue
+  non traduite) et **français** (`values-fr/strings.xml`). Toute nouvelle chaîne s'ajoute dans les deux
+  fichiers ; une nouvelle langue = `values-xx/` + `localeFilters` (`app/build.gradle.kts`) +
+  `res/xml/locales_config.xml` (choix de la langue par app, Android 13+) ;
 - iOS : `ios/GoalWidgets/fr.lproj/Localizable.strings` (ajouter `xx.lproj/`).

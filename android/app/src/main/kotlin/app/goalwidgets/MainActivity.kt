@@ -8,9 +8,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.IntentSenderRequest
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -37,17 +40,18 @@ import app.goalwidgets.ui.GoalWidgetsApp
 import app.goalwidgets.ui.OpenGoalRequest
 import app.goalwidgets.ui.GoalListViewModel
 import app.goalwidgets.ui.GoalWidgetsTheme
+import app.goalwidgets.ui.OnboardingScreen
+import app.goalwidgets.ui.OnboardingState
+import app.goalwidgets.widget.PinWidget
 import app.goalwidgets.ui.ImportOutcome
 import app.goalwidgets.ui.rememberLocalToday
 import app.goalwidgets.notifications.NotificationSettings
+import app.goalwidgets.review.ReviewPrompt
 import app.goalwidgets.update.UpdateIndicator
-import app.goalwidgets.update.UpdateState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import kotlin.time.Duration.Companion.minutes
 
 class MainActivity : ComponentActivity() {
     /**
@@ -57,11 +61,16 @@ class MainActivity : ComponentActivity() {
     private var openRequest by mutableStateOf<OpenGoalRequest?>(null)
     private var openRequestCount = 0
 
+    /** Écrans du Play Store (mise à jour flexible ou immédiate) ; refus → la pastille s'efface. */
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        (application as GoalWidgetsApplication).updates.onFlowResult(it.resultCode == RESULT_OK)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestOpen(intent)
-        checkForUpdatesWhileVisible()
+        checkForUpdatesWhenVisible()
         setContent {
             GoalWidgetsTheme {
                 val vm: GoalListViewModel = viewModel(factory = factory)
@@ -84,13 +93,27 @@ class MainActivity : ComponentActivity() {
                 // Comptes à rebours « chaque année » passés : avancés dès que la date du jour change.
                 LaunchedEffect(today) { vm.rollYearly(today) }
                 var sendTime by remember { mutableStateOf(NotificationSettings.sendTime(this)) }
-                // Confirmation d'installation demandée par le système : lancée seulement app visible.
-                val updater = (application as GoalWidgetsApplication).updater
-                val updateState by updater.state.collectAsStateWithLifecycle()
-                LaunchedEffect(updateState) {
-                    val confirm = updateState as? UpdateState.ConfirmationRequired ?: return@LaunchedEffect
-                    runCatching { startActivity(confirm.intent) }
-                    updater.onConfirmationShown(confirm)
+                // Premier lancement : présentation, sauf si des objectifs existent déjà (mise à jour, import).
+                var onboarding by remember { mutableStateOf(!OnboardingState.isDone(this@MainActivity)) }
+                LaunchedEffect(goals) {
+                    if (onboarding && !goals.isNullOrEmpty()) {
+                        OnboardingState.markDone(this@MainActivity)
+                        onboarding = false
+                    }
+                }
+                if (onboarding && goals?.isEmpty() == true && openRequest == null) {
+                    OnboardingScreen(
+                        onCreate = {
+                            OnboardingState.markDone(this@MainActivity)
+                            onboarding = false
+                            openRequest = OpenGoalRequest(null, ++openRequestCount)
+                        },
+                        onSkip = {
+                            OnboardingState.markDone(this@MainActivity)
+                            onboarding = false
+                        },
+                    )
+                    return@GoalWidgetsTheme
                 }
                 Box(Modifier.fillMaxSize()) {
                     GoalWidgetsApp(
@@ -102,7 +125,27 @@ class MainActivity : ComponentActivity() {
                         openRequest = openRequest,
                         onOpenRequestHandled = { openRequest = null },
                         actions = AppActions(
-                            add = vm::add,
+                            add = { goal, style, options ->
+                                val count = (goals?.size ?: 0) + 1
+                                vm.add(goal, style, options) { id ->
+                                    // Pas encore de widget : proposer d'en poser un pour ce nouvel objectif.
+                                    val activity = this@MainActivity
+                                    if (!GoalWidgets.hasAny(activity) && PinWidget.isSupported(activity)) {
+                                        scope.launch {
+                                            val result = snackbar.showSnackbar(
+                                                message = getString(R.string.pin_widget_offer),
+                                                actionLabel = getString(R.string.pin_widget_offer_action),
+                                                duration = SnackbarDuration.Long,
+                                            )
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                PinWidget.request(activity, id, PinWidget.Kind.GOAL)
+                                            }
+                                        }
+                                    }
+                                    // Action positive : moment possible pour la demande d'avis (rarement affichée).
+                                    ReviewPrompt.maybeAsk(activity, count)
+                                }
+                            },
                             update = vm::update,
                             duplicate = vm::duplicate,
                             setArchived = vm::setArchived,
@@ -121,25 +164,17 @@ class MainActivity : ComponentActivity() {
                             },
                         ),
                     )
-                    UpdateIndicator(Modifier.align(Alignment.TopCenter))
+                    UpdateIndicator(updateLauncher, Modifier.align(Alignment.TopCenter))
                 }
             }
         }
     }
 
-    /**
-     * Mises à jour : une recherche à chaque retour au premier plan, puis toutes les 15 min tant que
-     * l'app reste visible. Rien en arrière-plan (pas de service ni de WorkManager).
-     */
-    private fun checkForUpdatesWhileVisible() {
-        val updater = (application as GoalWidgetsApplication).updater
+    /** Le Play Store est interrogé à chaque retour au premier plan ; rien en arrière-plan. */
+    private fun checkForUpdatesWhenVisible() {
+        val updates = (application as GoalWidgetsApplication).updates
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    updater.requestCheck()
-                    delay(UPDATE_CHECK_INTERVAL)
-                }
-            }
+            repeatOnLifecycle(Lifecycle.State.STARTED) { updates.check(updateLauncher) }
         }
     }
 
@@ -201,7 +236,6 @@ class MainActivity : ComponentActivity() {
 
         /** Certains fournisseurs (Drive, messageries) ne déclarent pas le type JSON. */
         private val IMPORT_MIME_TYPES = arrayOf("application/json", "text/*", "application/octet-stream")
-        private val UPDATE_CHECK_INTERVAL = 15.minutes
 
         /** Id (Long) de l'objectif dont le détail s'ouvre (appui sur un widget, une notification…). */
         const val EXTRA_GOAL_ID = "app.goalwidgets.extra.GOAL_ID"
